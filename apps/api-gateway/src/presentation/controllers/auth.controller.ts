@@ -8,7 +8,9 @@ export class AuthController {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(req.body),
     });
+
     const data = await response.json();
+
     res.status(response.status).json(data);
   };
 
@@ -18,7 +20,9 @@ export class AuthController {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(req.body),
     });
+
     const data = await response.json();
+
     res.status(response.status).json(data);
   };
 }
