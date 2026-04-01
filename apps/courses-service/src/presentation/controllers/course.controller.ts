@@ -4,7 +4,7 @@ import type { GetCourse } from "../../application/use-cases/get-course";
 import type { ListCourses } from "../../application/use-cases/list-courses";
 import type { UpdateCourse } from "../../application/use-cases/update-course";
 import type { DeleteCourse } from "../../application/use-cases/delete-course";
-import { BadRequestException } from "../../domain/exceptions/bad-request.exception";
+import { ForbiddenException } from "../../domain/exceptions/forbidden.exception";
 
 export class CourseController {
   constructor(
@@ -16,21 +16,24 @@ export class CourseController {
   ) {}
 
   async create(req: Request, res: Response): Promise<void> {
-    const { name, code, credits } = req.body;
-
-    if (!name || !code || credits === undefined) {
-      throw new BadRequestException("Name, code, and credits are required");
+    if (!req.user) {
+      throw new ForbiddenException("User not authenticated");
     }
+
+    const { name, code, credits } = req.body;
+    const lecturerId = req.user.sub;
 
     const course = await this.createCourseUseCase.execute({
       name,
       code,
       credits,
+      lecturerId,
     });
 
     res.status(201).json({
+      success: true,
       message: "Course created successfully",
-      course,
+      data: course,
     });
   }
 
@@ -40,7 +43,8 @@ export class CourseController {
     const course = await this.getCourseUseCase.execute(id);
 
     res.status(200).json({
-      course,
+      success: true,
+      data: course,
     });
   }
 
@@ -48,7 +52,8 @@ export class CourseController {
     const courses = await this.listCoursesUseCase.execute();
 
     res.status(200).json({
-      courses,
+      success: true,
+      data: courses,
     });
   }
 
@@ -56,20 +61,15 @@ export class CourseController {
     const id = req.params.id as string;
     const { name, credits } = req.body;
 
-    if (name === undefined && credits === undefined) {
-      throw new BadRequestException(
-        "At least one field (name or credits) is required",
-      );
-    }
-
     const course = await this.updateCourseUseCase.execute(id, {
       name,
       credits,
     });
 
     res.status(200).json({
+      success: true,
       message: "Course updated successfully",
-      course,
+      data: course,
     });
   }
 
@@ -79,6 +79,7 @@ export class CourseController {
     await this.deleteCourseUseCase.execute(id);
 
     res.status(200).json({
+      success: true,
       message: "Course deleted successfully",
     });
   }

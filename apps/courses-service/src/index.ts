@@ -3,6 +3,7 @@ import express from "express";
 import cors from "cors";
 import morgan from "morgan";
 import { env } from "./config/env";
+import { logger } from "./infrastructure/logger/pino.logger";
 import { errorMiddleware } from "./presentation/middlewares/error.middleware";
 import courseRoutes from "./presentation/routes/course.routes";
 
@@ -18,10 +19,10 @@ app.get("/", (_req, res) => {
   res.send("Hello World - Courses Service");
 });
 
-app.use("/courses", courseRoutes);
+app.use("/v1/courses", courseRoutes);
 
 app.use(errorMiddleware);
 
 app.listen(env.PORT, () => {
-  console.log(`🔒 Courses service running on http://localhost:${env.PORT}`);
+  logger.info(`Courses service running on http://localhost:${env.PORT}`);
 });

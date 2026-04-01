@@ -3,6 +3,7 @@ import express from "express";
 import cors from "cors";
 import morgan from "morgan";
 import { env } from "./config/env";
+import { logger } from "./infrastructure/logger/pino.logger";
 import { errorMiddleware } from "./presentation/middlewares/error.middleware";
 import authRoutes from "./presentation/routes/auth.routes";
 
@@ -18,10 +19,10 @@ app.get("/", (_req, res) => {
   res.send("Hello World - Auth Service");
 });
 
-app.use("/auth", authRoutes);
+app.use("/v1/auth", authRoutes);
 
 app.use(errorMiddleware);
 
 app.listen(env.PORT, () => {
-  console.log(`🔒 Auth service running on http://localhost:${env.PORT}`);
+  logger.info(`Auth service running on http://localhost:${env.PORT}`);
 });

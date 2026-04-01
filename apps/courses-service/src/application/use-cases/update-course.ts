@@ -10,12 +10,6 @@ export class UpdateCourse {
     id: string,
     data: { name?: string; credits?: number },
   ): Promise<Course> {
-    const course = await this.courseRepository.findById(id);
-
-    if (!course) {
-      throw new NotFoundException("Course not found");
-    }
-
     if (data.credits !== undefined) {
       if (!Number.isInteger(data.credits) || data.credits < 0) {
         throw new BadRequestException("Credits must be a non-negative integer");

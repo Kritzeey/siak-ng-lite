@@ -9,6 +9,7 @@ export class Course {
     public readonly name: string,
     public readonly code: string,
     public readonly credits: number,
+    public readonly createdBy: string,
     public readonly createdAt: Date,
     public readonly updatedAt: Date,
   ) {}
@@ -18,6 +19,7 @@ export class Course {
     name: string;
     code: string;
     credits: number;
+    createdBy: string;
     createdAt: Date;
     updatedAt: Date;
   }): Course {
@@ -26,6 +28,7 @@ export class Course {
       row.name,
       row.code,
       row.credits,
+      row.createdBy,
       row.createdAt,
       row.updatedAt,
     );

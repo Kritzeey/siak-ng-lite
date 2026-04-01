@@ -15,6 +15,7 @@ export class DrizzleCourseRepository implements ICoursesRepository {
       name: result[0].name,
       code: result[0].code,
       credits: result[0].credits,
+      createdBy: result[0].createdBy,
       createdAt: result[0].createdAt,
       updatedAt: result[0].updatedAt,
     });
@@ -33,6 +34,7 @@ export class DrizzleCourseRepository implements ICoursesRepository {
       name: result[0].name,
       code: result[0].code,
       credits: result[0].credits,
+      createdBy: result[0].createdBy,
       createdAt: result[0].createdAt,
       updatedAt: result[0].updatedAt,
     });
@@ -47,19 +49,21 @@ export class DrizzleCourseRepository implements ICoursesRepository {
         name: row.name,
         code: row.code,
         credits: row.credits,
+        createdBy: row.createdBy,
         createdAt: row.createdAt,
         updatedAt: row.updatedAt,
       }),
     );
   }
 
-  async save(course: Course): Promise<Course> {
+  async save(course: Course, createdBy: string): Promise<Course> {
     const [result] = await db
       .insert(courses)
       .values({
         name: course.name,
         code: course.code,
         credits: course.credits,
+        createdBy: createdBy,
         createdAt: course.createdAt,
         updatedAt: course.updatedAt,
       })
@@ -70,6 +74,7 @@ export class DrizzleCourseRepository implements ICoursesRepository {
       name: result.name,
       code: result.code,
       credits: result.credits,
+      createdBy: result.createdBy,
       createdAt: result.createdAt,
       updatedAt: result.updatedAt,
     });
@@ -92,6 +97,7 @@ export class DrizzleCourseRepository implements ICoursesRepository {
       name: result.name,
       code: result.code,
       credits: result.credits,
+      createdBy: result.createdBy,
       createdAt: result.createdAt,
       updatedAt: result.updatedAt,
     });
