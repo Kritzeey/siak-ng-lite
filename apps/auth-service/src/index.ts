@@ -3,6 +3,7 @@ import express from "express";
 import cors from "cors";
 import morgan from "morgan";
 import { env } from "./config/env";
+import { errorMiddleware } from "./presentation/middlewares/error.middleware";
 
 const app = express();
 
@@ -15,6 +16,8 @@ app.use(morgan("dev"));
 app.get("/", (_req, res) => {
   res.send("Hello World - Auth Service");
 });
+
+app.use(errorMiddleware);
 
 app.listen(env.PORT, () => {
   console.log(`🔒 Auth service running on http://localhost:${env.PORT}`);
