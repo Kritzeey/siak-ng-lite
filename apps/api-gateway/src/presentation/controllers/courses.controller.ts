@@ -3,6 +3,13 @@ import { env } from "../../config/env";
 
 export class CoursesController {
   list = async (req: Request, res: Response): Promise<void> => {
+    const auth = req.headers.authorization;
+
+    if (!auth) {
+      res.status(401).json({ message: "Unauthorized" });
+      return;
+    }
+
     const url = new URL(`${env.COURSES_SERVICE_URL}/v1/courses/`);
 
     if (req.query) {
@@ -13,7 +20,7 @@ export class CoursesController {
 
     const response = await fetch(url.toString(), {
       method: "GET",
-      headers: { authorization: req.headers.authorization! },
+      headers: { authorization: auth },
     });
 
     const data = await response.json();
@@ -22,11 +29,18 @@ export class CoursesController {
   };
 
   get = async (req: Request, res: Response): Promise<void> => {
+    const auth = req.headers.authorization;
+
+    if (!auth) {
+      res.status(401).json({ message: "Unauthorized" });
+      return;
+    }
+
     const response = await fetch(
       `${env.COURSES_SERVICE_URL}/v1/courses/${req.params.id}`,
       {
         method: "GET",
-        headers: { authorization: req.headers.authorization! },
+        headers: { authorization: auth },
       },
     );
 
@@ -36,11 +50,18 @@ export class CoursesController {
   };
 
   create = async (req: Request, res: Response): Promise<void> => {
+    const auth = req.headers.authorization;
+
+    if (!auth) {
+      res.status(401).json({ message: "Unauthorized" });
+      return;
+    }
+
     const response = await fetch(`${env.COURSES_SERVICE_URL}/v1/courses/`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        authorization: req.headers.authorization!,
+        authorization: auth,
       },
       body: JSON.stringify(req.body),
     });
@@ -51,13 +72,20 @@ export class CoursesController {
   };
 
   update = async (req: Request, res: Response): Promise<void> => {
+    const auth = req.headers.authorization;
+
+    if (!auth) {
+      res.status(401).json({ message: "Unauthorized" });
+      return;
+    }
+
     const response = await fetch(
       `${env.COURSES_SERVICE_URL}/v1/courses/${req.params.id}`,
       {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
-          authorization: req.headers.authorization!,
+          authorization: auth,
         },
         body: JSON.stringify(req.body),
       },
@@ -69,11 +97,18 @@ export class CoursesController {
   };
 
   delete = async (req: Request, res: Response): Promise<void> => {
+    const auth = req.headers.authorization;
+
+    if (!auth) {
+      res.status(401).json({ message: "Unauthorized" });
+      return;
+    }
+
     const response = await fetch(
       `${env.COURSES_SERVICE_URL}/v1/courses/${req.params.id}`,
       {
         method: "DELETE",
-        headers: { authorization: req.headers.authorization! },
+        headers: { authorization: auth },
       },
     );
 
