@@ -4,6 +4,8 @@ const schema = z.object({
   PORT: z.number().default(3001),
   NODE_ENV: z.enum(["development", "production"]).default("development"),
   DATABASE_URL: z.string(),
+  JWT_SECRET: z.string(),
+  JWT_EXPIRES_IN: z.string().default("1d"),
 });
 
 const parse = schema.safeParse(process.env);
