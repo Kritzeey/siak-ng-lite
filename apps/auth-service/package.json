@@ -5,7 +5,7 @@
   "main": "src/index.ts",
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "build": "tsx",
+    "build": "tsc",
     "lint": "eslint",
     "type-check": "tsc --noEmit",
     "format": "prettier src/**/*.ts --write"
