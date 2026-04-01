@@ -18,11 +18,7 @@ app.use(helmet());
 
 app.use(express.json());
 
-app.use(
-  morgan("combined", {
-    stream: { write: (message) => logger.info(message.trim()) },
-  }),
-);
+app.use(morgan("dev"));
 
 app.use(rateLimitMiddleware);
 
