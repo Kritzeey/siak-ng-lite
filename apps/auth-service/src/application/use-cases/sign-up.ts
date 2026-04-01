@@ -4,7 +4,8 @@ import type { IPasswordHasher } from "../ports/password-hasher.interface";
 import { ConflictException } from "../../domain/exceptions/conflict.exception";
 import { BadRequestException } from "../../domain/exceptions/bad-request.exception";
 
-const EMAIL_REGEX = /^(?!\.)(?!.*\.\.)([A-Za-z0-9_'+\-.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9-]*\.)+[A-Za-z]{2,}$/;
+const EMAIL_REGEX =
+  /^(?!\.)(?!.*\.\.)([A-Za-z0-9_'+\-.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9-]*\.)+[A-Za-z]{2,}$/;
 
 export class SignUp {
   constructor(

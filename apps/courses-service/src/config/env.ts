@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { logger } from "../infrastructure/logger/pino.logger";
 
 const schema = z.object({
   PORT: z.number().default(3002),
@@ -11,7 +10,7 @@ const schema = z.object({
 const parse = schema.safeParse(process.env);
 
 if (!parse.success) {
-  logger.error(z.treeifyError(parse.error));
+  console.log("Invalid environment variables", z.treeifyError(parse.error));
   process.exit(1);
 }
 

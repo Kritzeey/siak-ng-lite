@@ -11,7 +11,12 @@ export class AuthController {
   async signup(req: Request, res: Response): Promise<void> {
     const { email, password, name, role } = req.body;
 
-    const user = await this.signUpUseCase.execute({ email, password, name, role });
+    const user = await this.signUpUseCase.execute({
+      email,
+      password,
+      name,
+      role,
+    });
 
     res.status(201).json({
       success: true,
