@@ -1,5 +1,5 @@
-import { User } from "../../domain/entities/user.entity";
-import { Role } from "../../domain/entities/user.entity";
+import type { User } from "../../domain/entities/user.entity";
+import type { Role } from "../../domain/entities/user.entity";
 
 export interface TokenPayload {
   sub: string;

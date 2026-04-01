@@ -1,6 +1,6 @@
-import { IUsersRepository } from "../ports/users-repository.interface";
-import { IPasswordHasher } from "../ports/password-hasher.interface";
-import { ITokenGenerator } from "../ports/token-generator.interface";
+import type { IUsersRepository } from "../ports/users-repository.interface";
+import type { IPasswordHasher } from "../ports/password-hasher.interface";
+import type { ITokenGenerator } from "../ports/token-generator.interface";
 import { UnauthorizedException } from "../../domain/exceptions/unauthorized.exception";
 
 export class LogIn {

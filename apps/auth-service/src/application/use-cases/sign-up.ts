@@ -1,6 +1,6 @@
-import { User, Role } from "../../domain/entities/user.entity";
-import { IUsersRepository } from "../ports/users-repository.interface";
-import { IPasswordHasher } from "../ports/password-hasher.interface";
+import { User, type Role } from "../../domain/entities/user.entity";
+import type { IUsersRepository } from "../ports/users-repository.interface";
+import type { IPasswordHasher } from "../ports/password-hasher.interface";
 import { ConflictException } from "../../domain/exceptions/conflict.exception";
 import { BadRequestException } from "../../domain/exceptions/bad-request.exception";
 

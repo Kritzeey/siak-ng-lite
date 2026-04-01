@@ -1,8 +1,8 @@
 import { eq } from "drizzle-orm";
 import { db } from "../database/drizzle";
 import { users } from "../database/schema/users.schema";
-import { User, Role } from "../../domain/entities/user.entity";
-import { IUsersRepository } from "../../application/ports/users-repository.interface";
+import { User, type Role } from "../../domain/entities/user.entity";
+import type { IUsersRepository } from "../../application/ports/users-repository.interface";
 
 export class DrizzleUserRepository implements IUsersRepository {
   async findById(id: string): Promise<Omit<User, "password"> | null> {

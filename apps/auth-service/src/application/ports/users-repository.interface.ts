@@ -1,4 +1,4 @@
-import { User, Role } from "../../domain/entities/user.entity";
+import type { User, Role } from "../../domain/entities/user.entity";
 
 export interface IUsersRepository {
   findById(id: string): Promise<Omit<User, "password"> | null>;
