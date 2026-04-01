@@ -6,8 +6,8 @@ import { BadRequestException } from "../../domain/exceptions/bad-request.excepti
 
 export class SignUp {
   constructor(
-    private readonly userRepository: IUsersRepository,
-    private readonly passwordHasher: IPasswordHasher,
+    private userRepository: IUsersRepository,
+    private passwordHasher: IPasswordHasher,
   ) {}
 
   async execute(data: {
