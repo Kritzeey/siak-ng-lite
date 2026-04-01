@@ -38,16 +38,6 @@ export class SignUp {
       new Date(),
     );
 
-    const savedUser = await this.userRepository.save(user);
-
-    return User.create({
-      id: savedUser.id,
-      email: savedUser.email,
-      password: savedUser.password,
-      name: savedUser.name,
-      role: savedUser.role,
-      createdAt: savedUser.createdAt,
-      updatedAt: savedUser.updatedAt,
-    });
+    return this.userRepository.save(user);
   }
 }

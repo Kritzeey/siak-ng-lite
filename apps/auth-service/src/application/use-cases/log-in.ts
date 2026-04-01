@@ -11,7 +11,7 @@ export class LogIn {
   ) {}
 
   async execute(email: string, password: string): Promise<string> {
-    const user = await this.userRepository.findByEmail(email);
+    const user = await this.userRepository.authenticateByEmail(email);
 
     if (!user) {
       throw new UnauthorizedException("Invalid credentials");
