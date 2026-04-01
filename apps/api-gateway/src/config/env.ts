@@ -11,8 +11,9 @@ const schema = z.object({
 const parse = schema.safeParse(process.env);
 
 if (!parse.success) {
-  console.log("Invalid environment variables", z.treeifyError(parse.error));
-  process.exit(1);
+  throw new Error(
+    `Invalid environment variables: ${z.treeifyError(parse.error)}`,
+  );
 }
 
 export const env = parse.data;

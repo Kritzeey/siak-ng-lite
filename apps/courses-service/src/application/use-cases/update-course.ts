@@ -10,6 +10,10 @@ export class UpdateCourse {
     id: string,
     data: { name?: string; credits?: number },
   ): Promise<Course> {
+    if (data.name !== undefined && data.name.trim().length === 0) {
+      throw new BadRequestException("Name cannot be empty");
+    }
+
     if (data.credits !== undefined) {
       if (!Number.isInteger(data.credits) || data.credits < 0) {
         throw new BadRequestException("Credits must be a non-negative integer");

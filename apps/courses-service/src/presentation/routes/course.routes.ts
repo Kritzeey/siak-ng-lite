@@ -6,13 +6,16 @@ import { GetCourse } from "../../application/use-cases/get-course";
 import { ListCourses } from "../../application/use-cases/list-courses";
 import { UpdateCourse } from "../../application/use-cases/update-course";
 import { DeleteCourse } from "../../application/use-cases/delete-course";
-import { authMiddleware } from "../middlewares/auth.middleware";
+import { createAuthMiddleware } from "../middlewares/auth.middleware";
 import { requireRole } from "../middlewares/rbac.middleware";
 import { Role } from "../../domain/entities/course.entity";
+import { JwtTokenGenerator } from "../../infrastructure/auth/jwt-token-generator";
 
 const router = Router();
 
 const courseRepository = new DrizzleCourseRepository();
+const tokenGenerator = new JwtTokenGenerator();
+const authMiddleware = createAuthMiddleware(tokenGenerator);
 
 const createCourseUseCase = new CreateCourse(courseRepository);
 const getCourseUseCase = new GetCourse(courseRepository);

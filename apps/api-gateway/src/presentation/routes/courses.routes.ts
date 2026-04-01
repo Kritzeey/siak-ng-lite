@@ -1,9 +1,12 @@
 import { Router } from "express";
-import { authMiddleware } from "../middlewares/auth.middleware";
+import { createAuthMiddleware } from "../middlewares/auth.middleware";
 import { CoursesController } from "../controllers/courses.controller";
+import { JwtTokenGenerator } from "../../infrastructure/auth/jwt-token-generator";
 
 const router = Router();
 const coursesController = new CoursesController();
+const tokenGenerator = new JwtTokenGenerator();
+const authMiddleware = createAuthMiddleware(tokenGenerator);
 
 router.get("/", authMiddleware, coursesController.list);
 router.get("/:id", authMiddleware, coursesController.get);

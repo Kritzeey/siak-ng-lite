@@ -3,7 +3,8 @@ import express from "express";
 import cors from "cors";
 import morgan from "morgan";
 import { env } from "./config/env";
-import { logger } from "./infrastructure/logger/pino.logger";
+import { Logger } from "./infrastructure/logger/pino.logger";
+const logger = new Logger();
 import { errorMiddleware } from "./presentation/middlewares/error.middleware";
 import courseRoutes from "./presentation/routes/course.routes";
 

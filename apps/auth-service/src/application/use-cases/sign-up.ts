@@ -30,10 +30,6 @@ export class SignUp {
       throw new BadRequestException("Email, password, and name are required");
     }
 
-    if (data.name.length === 0) {
-      throw new BadRequestException("Name cannot be empty");
-    }
-
     if (data.password.length < 8 || data.password.length > 72) {
       throw new BadRequestException("Password must be 8-72 characters");
     }

@@ -10,6 +10,7 @@ export const errorMiddleware = (
     res.status(err.statusCode).json({
       error: err.name,
       message: err.message,
+      statusCode: err.statusCode,
     });
 
     return;
@@ -18,5 +19,6 @@ export const errorMiddleware = (
   res.status(500).json({
     error: "InternalServerErrorException",
     message: "Internal server error",
+    statusCode: 500,
   });
 };
