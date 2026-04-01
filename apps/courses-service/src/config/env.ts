@@ -3,6 +3,8 @@ import { z } from "zod";
 const schema = z.object({
   PORT: z.number().default(3002),
   NODE_ENV: z.enum(["development", "production"]).default("development"),
+  DATABASE_URL: z.string(),
+  JWT_SECRET: z.string(),
 });
 
 const parse = schema.safeParse(process.env);
