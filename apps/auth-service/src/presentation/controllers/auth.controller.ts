@@ -36,4 +36,19 @@ export class AuthController {
       data: { token },
     });
   }
+
+  async getMe(req: Request, res: Response): Promise<void> {
+    const user = req.user!;
+
+    res.status(200).json({
+      success: true,
+      message: "Session retrieved successfully",
+      data: {
+        id: user.sub,
+        email: user.email,
+        name: user.name,
+        role: user.role,
+      },
+    });
+  }
 }

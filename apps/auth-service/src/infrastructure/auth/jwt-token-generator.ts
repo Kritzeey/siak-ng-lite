@@ -11,6 +11,7 @@ export class JwtTokenGenerator implements ITokenGenerator {
     const payload: TokenPayload = {
       sub: user.id,
       email: user.email,
+      name: user.name,
       role: user.role,
     };
 

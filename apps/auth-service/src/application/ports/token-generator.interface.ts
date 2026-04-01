@@ -4,6 +4,7 @@ import type { Role } from "../../domain/entities/user.entity";
 export interface TokenPayload {
   sub: string;
   email: string;
+  name: string;
   role: Role;
 }
 
