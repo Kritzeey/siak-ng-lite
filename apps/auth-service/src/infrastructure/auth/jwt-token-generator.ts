@@ -1,6 +1,9 @@
 import jwt from "jsonwebtoken";
 import type { User } from "../../domain/entities/user.entity";
-import type { ITokenGenerator, TokenPayload } from "../../application/ports/token-generator.interface";
+import type {
+  ITokenGenerator,
+  TokenPayload,
+} from "../../application/ports/token-generator.interface";
 import { env } from "../../config/env";
 
 export class JwtTokenGenerator implements ITokenGenerator {
