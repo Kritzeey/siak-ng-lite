@@ -58,4 +58,12 @@ export class AuthController {
 
     res.status(response.status).json(data);
   };
+
+  logout = async (_req: Request, res: Response): Promise<void> => {
+    res.setHeader(
+      "Set-Cookie",
+      "token=; HttpOnly; Path=/; Max-Age=0; SameSite=Strict",
+    );
+    res.status(200).json({ success: true, message: "Logged out" });
+  };
 }
