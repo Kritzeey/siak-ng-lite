@@ -5,7 +5,7 @@ import { getSession } from "~/lib/api/auth";
 import { ApiError } from "~/lib/api/client";
 import { Button } from "~/components/ui/button";
 
-export async function loader({ request }: { request: Request }) {
+export async function loader() {
   try {
     const user = await getSession();
     if (user.role !== "LECTURER") {

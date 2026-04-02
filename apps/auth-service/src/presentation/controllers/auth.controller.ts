@@ -38,7 +38,16 @@ export class AuthController {
   }
 
   async getMe(req: Request, res: Response): Promise<void> {
-    const user = req.user!;
+    const user = req.user;
+
+    if (!user) {
+      res.status(401).json({
+        success: false,
+        message: "Unauthorized",
+        data: null,
+      });
+      return;
+    }
 
     res.status(200).json({
       success: true,
