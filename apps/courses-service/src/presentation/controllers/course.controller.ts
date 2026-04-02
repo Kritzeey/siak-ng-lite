@@ -44,6 +44,7 @@ export class CourseController {
 
     res.status(200).json({
       success: true,
+      message: "Course retrieved successfully",
       data: course,
     });
   }

@@ -3,6 +3,7 @@ export type Role = "LECTURER" | "STUDENT";
 export interface TokenPayload {
   sub: string;
   email: string;
+  name: string;
   role: Role;
 }
 

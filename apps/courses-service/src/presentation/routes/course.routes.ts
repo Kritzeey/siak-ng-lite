@@ -8,6 +8,7 @@ import { UpdateCourse } from "../../application/use-cases/update-course";
 import { DeleteCourse } from "../../application/use-cases/delete-course";
 import { createAuthMiddleware } from "../middlewares/auth.middleware";
 import { requireRole } from "../middlewares/rbac.middleware";
+import { validateUUID } from "../middlewares/validate.middleware";
 import { Role } from "../../domain/entities/course.entity";
 import { JwtTokenGenerator } from "../../infrastructure/auth/jwt-token-generator";
 
@@ -32,17 +33,25 @@ const courseController = new CourseController(
 );
 
 router.get("/", authMiddleware, (req, res) => courseController.list(req, res));
-router.get("/:id", authMiddleware, (req, res) =>
+router.get("/:id", authMiddleware, validateUUID("id"), (req, res) =>
   courseController.get(req, res),
 );
 router.post("/", authMiddleware, requireRole(Role.LECTURER), (req, res) =>
   courseController.create(req, res),
 );
-router.patch("/:id", authMiddleware, requireRole(Role.LECTURER), (req, res) =>
-  courseController.update(req, res),
+router.patch(
+  "/:id",
+  authMiddleware,
+  requireRole(Role.LECTURER),
+  validateUUID("id"),
+  (req, res) => courseController.update(req, res),
 );
-router.delete("/:id", authMiddleware, requireRole(Role.LECTURER), (req, res) =>
-  courseController.delete(req, res),
+router.delete(
+  "/:id",
+  authMiddleware,
+  requireRole(Role.LECTURER),
+  validateUUID("id"),
+  (req, res) => courseController.delete(req, res),
 );
 
 export default router;

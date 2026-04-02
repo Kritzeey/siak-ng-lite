@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import { HttpException } from "../../domain/exceptions/http.exception";
+import { ForbiddenException } from "./rbac.middleware";
 
 export const errorMiddleware = (
   err: Error,
@@ -11,6 +12,16 @@ export const errorMiddleware = (
       error: err.name,
       message: err.message,
       statusCode: err.statusCode,
+    });
+
+    return;
+  }
+
+  if (err instanceof ForbiddenException) {
+    res.status(403).json({
+      error: err.name,
+      message: err.message,
+      statusCode: 403,
     });
 
     return;

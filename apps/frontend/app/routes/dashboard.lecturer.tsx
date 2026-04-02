@@ -9,7 +9,7 @@ export async function loader() {
   try {
     const user = await getSession();
     if (user.role !== "LECTURER") {
-      throw redirect("/dashboard/student");
+      throw redirect("/login");
     }
     return { user };
   } catch (e) {

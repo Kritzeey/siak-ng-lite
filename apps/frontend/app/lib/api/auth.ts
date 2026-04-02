@@ -1,7 +1,9 @@
-﻿import { baseFetch } from "./client";
+import { baseFetch, setStoredToken, clearStoredToken } from "./client";
 import type { User, SignUpRequest, LogInRequest } from "../types/auth";
 
 const API_BASE = `${import.meta.env.VITE_API_GATEWAY_URL}/v1/auth`;
+
+export { clearStoredToken };
 
 export async function signUp(request: SignUpRequest): Promise<User> {
   return baseFetch<User>(`${API_BASE}/sign-up`, {
@@ -11,10 +13,11 @@ export async function signUp(request: SignUpRequest): Promise<User> {
 }
 
 export async function logIn(request: LogInRequest): Promise<void> {
-  await baseFetch<{ token: string }>(`${API_BASE}/log-in`, {
+  const result = await baseFetch<{ token: string }>(`${API_BASE}/log-in`, {
     method: "POST",
     body: JSON.stringify(request),
   });
+  setStoredToken(result.token);
 }
 
 export async function getSession(): Promise<User> {
