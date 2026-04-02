@@ -2,7 +2,6 @@ import { Form, Link, useActionData, useNavigation } from "react-router";
 import { redirect } from "react-router";
 import { z } from "zod";
 import { toast } from "sonner";
-
 import { logIn, getSession } from "~/lib/api/auth";
 import { ApiError } from "~/lib/api/client";
 import { Input } from "~/components/ui/input";
@@ -11,17 +10,19 @@ import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 
 const loginSchema = z.object({
-  email: z.string().min(1, "Email is required").email("Invalid email address"),
+  email: z.email("Invalid email address"),
   password: z.string().min(1, "Password is required"),
 });
 
 export async function action({ request }: { request: Request }) {
   const formData = await request.formData();
+
   const data = Object.fromEntries(formData);
 
   const result = loginSchema.safeParse(data);
+
   if (!result.success) {
-    return { errors: result.error.flatten().fieldErrors };
+    return { errors: z.flattenError(result.error).fieldErrors };
   }
 
   try {
@@ -29,22 +30,29 @@ export async function action({ request }: { request: Request }) {
       email: result.data.email,
       password: result.data.password,
     });
+
     const user = await getSession();
+
     if (user.role === "LECTURER") {
       throw redirect("/dashboard/lecturer");
     }
+
     throw redirect("/dashboard/student");
   } catch (e) {
     if (e instanceof ApiError) {
       if (e.status >= 500) {
         toast.error(e.message);
+
         return null;
       }
+
       return { errors: { email: [e.message] } };
     }
+
     if (e instanceof Response) {
       throw e;
     }
+
     throw e;
   }
 }
@@ -56,31 +64,39 @@ export default function Login() {
 
   return (
     <div className="flex items-center justify-center min-h-screen">
-      <Card className="w-[400px]">
+      <Card className="w-xl">
         <CardHeader>
           <CardTitle>Log In</CardTitle>
         </CardHeader>
         <CardContent>
-          <Form method="post" className="space-y-4">
-            <div className="space-y-2">
+          <Form method="post" className="flex flex-col gap-4">
+            <div className="flex flex-col gap-2">
               <Label htmlFor="email">Email</Label>
+
               <Input
                 id="email"
                 name="email"
                 type="email"
                 placeholder="email@example.com"
               />
+
               {actionData?.errors?.email && (
-                <p className="text-sm text-destructive">
-                  {actionData.errors.email[0]}
-                </p>
+                <p className="text-destructive">{actionData.errors.email[0]}</p>
               )}
             </div>
-            <div className="space-y-2">
+
+            <div className="flex flex-col gap-2">
               <Label htmlFor="password">Password</Label>
-              <Input id="password" name="password" type="password" />
+
+              <Input
+                id="password"
+                name="password"
+                type="password"
+                placeholder="●●●●●●●●"
+              />
+
               {actionData?.errors?.password && (
-                <p className="text-sm text-destructive">
+                <p className="text-destructive">
                   {actionData.errors.password[0]}
                 </p>
               )}
