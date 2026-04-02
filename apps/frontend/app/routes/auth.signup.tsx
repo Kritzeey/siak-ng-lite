@@ -99,7 +99,12 @@ export default function SignUp() {
             <div className="flex flex-col gap-2">
               <Label htmlFor="password">Password</Label>
 
-              <Input id="password" name="password" type="password" />
+              <Input
+                placeholder="●●●●●●●●"
+                id="password"
+                name="password"
+                type="password"
+              />
 
               {actionData?.errors?.password && (
                 <p className="text-destructive">

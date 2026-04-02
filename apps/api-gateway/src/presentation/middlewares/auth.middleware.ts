@@ -8,9 +8,7 @@ export const createAuthMiddleware = (tokenGenerator: ITokenGenerator) => {
     const token = req.cookies?.token;
 
     if (!token) {
-      throw new UnauthorizedException(
-        "Missing or invalid authorization header",
-      );
+      throw new UnauthorizedException("Missing or invalid token");
     }
 
     try {
