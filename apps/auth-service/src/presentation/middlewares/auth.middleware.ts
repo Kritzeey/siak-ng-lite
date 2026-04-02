@@ -17,15 +17,19 @@ export const createAuthMiddleware = (tokenGenerator: ITokenGenerator) => {
 
     try {
       const user = tokenGenerator.verifyToken(token);
+
       req.user = user;
+
       next();
     } catch (err) {
       if (err instanceof jwt.TokenExpiredError) {
         throw new UnauthorizedException("Token has expired");
       }
+
       if (err instanceof jwt.JsonWebTokenError) {
         throw new UnauthorizedException("Invalid token");
       }
+
       throw new UnauthorizedException("Invalid or expired token");
     }
   };

@@ -23,9 +23,11 @@ export const createAuthMiddleware = (tokenGenerator: ITokenGenerator) => {
       if (err instanceof jwt.TokenExpiredError) {
         throw new UnauthorizedException("Token has expired");
       }
+
       if (err instanceof jwt.JsonWebTokenError) {
         throw new UnauthorizedException("Invalid token");
       }
+
       throw new UnauthorizedException("Invalid or expired token");
     }
   };
