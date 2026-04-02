@@ -31,13 +31,9 @@ export async function action({ request }: { request: Request }) {
       password: result.data.password,
     });
 
-    const user = await getSession();
+    await getSession();
 
-    if (user.role === "LECTURER") {
-      throw redirect("/dashboard/lecturer");
-    }
-
-    throw redirect("/dashboard/student");
+    throw redirect("/dashboard");
   } catch (e) {
     if (e instanceof ApiError) {
       if (e.status >= 500) {
