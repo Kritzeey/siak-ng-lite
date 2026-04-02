@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 const schema = z.object({
-  PORT: z.number().default(3000),
+  PORT: z.coerce.number().default(3000),
   NODE_ENV: z.enum(["development", "production"]).default("development"),
   JWT_SECRET: z.string(),
   AUTH_SERVICE_URL: z.string().url(),
@@ -11,9 +11,17 @@ const schema = z.object({
 const parse = schema.safeParse(process.env);
 
 if (!parse.success) {
-  throw new Error(
-    `Invalid environment variables: ${z.treeifyError(parse.error)}`,
-  );
+  const messages = parse.error.issues.map((issue) => {
+    const path = issue.path.join(".") || "unknown";
+
+    if (issue.code === "invalid_type") {
+      return `${path} is required`;
+    }
+
+    return `${path}: ${issue.message}`;
+  });
+
+  throw new Error(`Invalid environment variables: ${messages.join(", ")}`);
 }
 
 export const env = parse.data;

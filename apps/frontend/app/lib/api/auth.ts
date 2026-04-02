@@ -1,7 +1,7 @@
 ﻿import { baseFetch } from "./client";
 import type { User, SignUpRequest, LogInRequest } from "../types/auth";
 
-const API_BASE = "/v1/auth";
+const API_BASE = `${import.meta.env.VITE_API_GATEWAY_URL}/v1/auth`;
 
 export async function signUp(request: SignUpRequest): Promise<User> {
   return baseFetch<User>(`${API_BASE}/sign-up`, {
