@@ -18,6 +18,28 @@ const resolveToken = (req: Request): string | undefined => {
   return undefined;
 };
 
+const parseUpstreamResponse = async (
+  response: globalThis.Response,
+): Promise<unknown> => {
+  const contentType = response.headers.get("content-type") ?? "";
+
+  if (contentType.includes("application/json")) {
+    return response.json();
+  }
+
+  const bodyText = await response.text();
+
+  return {
+    success: false,
+    error: "UpstreamServiceError",
+    message:
+      bodyText.trim().length > 0
+        ? bodyText
+        : `Upstream service returned ${response.status}`,
+    statusCode: response.status,
+  };
+};
+
 export class AuthController {
   signUp = async (req: Request, res: Response): Promise<void> => {
     const response = await fetch(`${env.AUTH_SERVICE_URL}/v1/auth/sign-up`, {
@@ -29,7 +51,7 @@ export class AuthController {
 
     this.forwardCookies(response, res);
 
-    const data = await response.json();
+    const data = await parseUpstreamResponse(response);
 
     res.status(response.status).json(data);
   };
@@ -44,7 +66,7 @@ export class AuthController {
 
     this.forwardCookies(response, res);
 
-    const data = await response.json();
+    const data = await parseUpstreamResponse(response);
 
     res.status(response.status).json(data);
   };
@@ -71,7 +93,7 @@ export class AuthController {
 
     this.forwardCookies(response, res);
 
-    const data = await response.json();
+    const data = await parseUpstreamResponse(response);
     res.status(response.status).json(data);
   };
 

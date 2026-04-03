@@ -1,5 +1,5 @@
-import { Form, Link, useActionData, useNavigation } from "react-router";
-import { redirect } from "react-router";
+import { Link, useNavigate } from "react-router";
+import { useState, type FormEvent } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
 import { signUp } from "~/lib/api/auth";
@@ -17,48 +17,63 @@ const signUpSchema = z.object({
   role: z.enum(["LECTURER", "STUDENT"]),
 });
 
-export async function action({ request }: { request: Request }) {
-  const formData = await request.formData();
-
-  const data = Object.fromEntries(formData);
-
-  const result = signUpSchema.safeParse(data);
-
-  if (!result.success) {
-    return { errors: z.flattenError(result.error).fieldErrors };
-  }
-
-  try {
-    await signUp({
-      name: result.data.name,
-      email: result.data.email,
-      password: result.data.password,
-      role: result.data.role as Role,
-    });
-
-    throw redirect("/login");
-  } catch (e) {
-    if (e instanceof ApiError) {
-      if (e.status >= 500) {
-        toast.error(e.message);
-        return null;
-      }
-
-      return { errors: { email: [e.message] } };
-    }
-
-    if (e instanceof Response) {
-      throw e;
-    }
-
-    throw e;
-  }
-}
+type FormErrors = {
+  name?: string[];
+  email?: string[];
+  password?: string[];
+  role?: string[];
+};
 
 export default function SignUp() {
-  const actionData = useActionData<typeof action>();
-  const navigation = useNavigation();
-  const isSubmitting = navigation.state === "submitting";
+  const navigate = useNavigate();
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    password: "",
+    role: "" as "" | Role,
+  });
+
+  const handleSubmit = async (
+    event: FormEvent<HTMLFormElement>,
+  ): Promise<void> => {
+    event.preventDefault();
+
+    const result = signUpSchema.safeParse(formData);
+
+    if (!result.success) {
+      setErrors(z.flattenError(result.error).fieldErrors);
+      return;
+    }
+
+    setErrors({});
+    setIsSubmitting(true);
+
+    try {
+      await signUp({
+        name: result.data.name,
+        email: result.data.email,
+        password: result.data.password,
+        role: result.data.role as Role,
+      });
+      navigate("/login");
+    } catch (error) {
+      if (error instanceof ApiError) {
+        if (error.status >= 500) {
+          toast.error(error.message);
+        } else {
+          setErrors({ email: [error.message] });
+        }
+
+        return;
+      }
+
+      throw error;
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <div className="flex items-center justify-center min-h-screen">
@@ -67,7 +82,7 @@ export default function SignUp() {
           <CardTitle>Sign Up</CardTitle>
         </CardHeader>
         <CardContent>
-          <Form method="post" className="flex flex-col gap-4">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
               <Label htmlFor="name">Name</Label>
 
@@ -76,10 +91,17 @@ export default function SignUp() {
                 name="name"
                 type="text"
                 placeholder="Your name"
+                value={formData.name}
+                onChange={(event) =>
+                  setFormData((current) => ({
+                    ...current,
+                    name: event.target.value,
+                  }))
+                }
               />
 
-              {actionData?.errors?.name && (
-                <p className="text-destructive">{actionData.errors.name[0]}</p>
+              {errors.name && (
+                <p className="text-destructive">{errors.name[0]}</p>
               )}
             </div>
             <div className="flex flex-col gap-2">
@@ -90,10 +112,17 @@ export default function SignUp() {
                 name="email"
                 type="email"
                 placeholder="email@example.com"
+                value={formData.email}
+                onChange={(event) =>
+                  setFormData((current) => ({
+                    ...current,
+                    email: event.target.value,
+                  }))
+                }
               />
 
-              {actionData?.errors?.email && (
-                <p className="text-destructive">{actionData.errors.email[0]}</p>
+              {errors.email && (
+                <p className="text-destructive">{errors.email[0]}</p>
               )}
             </div>
             <div className="flex flex-col gap-2">
@@ -104,12 +133,17 @@ export default function SignUp() {
                 id="password"
                 name="password"
                 type="password"
+                value={formData.password}
+                onChange={(event) =>
+                  setFormData((current) => ({
+                    ...current,
+                    password: event.target.value,
+                  }))
+                }
               />
 
-              {actionData?.errors?.password && (
-                <p className="text-destructive">
-                  {actionData.errors.password[0]}
-                </p>
+              {errors.password && (
+                <p className="text-destructive">{errors.password[0]}</p>
               )}
             </div>
             <div className="flex flex-col gap-2">
@@ -123,6 +157,13 @@ export default function SignUp() {
                     type="radio"
                     value="LECTURER"
                     className="w-4 h-4"
+                    checked={formData.role === "LECTURER"}
+                    onChange={(event) =>
+                      setFormData((current) => ({
+                        ...current,
+                        role: event.target.value as Role,
+                      }))
+                    }
                   />
 
                   <Label htmlFor="role-lecturer" className="font-normal">
@@ -136,6 +177,13 @@ export default function SignUp() {
                     type="radio"
                     value="STUDENT"
                     className="w-4 h-4"
+                    checked={formData.role === "STUDENT"}
+                    onChange={(event) =>
+                      setFormData((current) => ({
+                        ...current,
+                        role: event.target.value as Role,
+                      }))
+                    }
                   />
 
                   <Label htmlFor="role-student" className="font-normal">
@@ -144,15 +192,15 @@ export default function SignUp() {
                 </div>
               </div>
 
-              {actionData?.errors?.role && (
-                <p className="text-destructive">{actionData.errors.role[0]}</p>
+              {errors.role && (
+                <p className="text-destructive">{errors.role[0]}</p>
               )}
             </div>
 
             <Button type="submit" className="w-full" disabled={isSubmitting}>
               {isSubmitting ? "Signing up..." : "Sign Up"}
             </Button>
-          </Form>
+          </form>
           <p className="mt-4 text-sm text-center text-muted-foreground">
             Already have an account?{" "}
             <Link to="/login" className="underline underline-offset-4">

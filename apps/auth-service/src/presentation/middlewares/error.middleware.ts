@@ -1,10 +1,11 @@
-import type { Request, Response } from "express";
+import type { NextFunction, Request, Response } from "express";
 import { HttpException } from "../../domain/exceptions/http.exception";
 
 export const errorMiddleware = (
   err: Error,
   _req: Request,
   res: Response,
+  _next: NextFunction,
 ): void => {
   if (err instanceof HttpException) {
     res.status(err.statusCode).json({

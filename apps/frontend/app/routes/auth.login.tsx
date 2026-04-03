@@ -1,8 +1,8 @@
-import { Form, Link, useActionData, useNavigation } from "react-router";
-import { redirect } from "react-router";
+import { Link, useNavigate } from "react-router";
+import { useState, type FormEvent } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
-import { logIn, getSession } from "~/lib/api/auth";
+import { logIn } from "~/lib/api/auth";
 import { ApiError } from "~/lib/api/client";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
@@ -14,49 +14,51 @@ const loginSchema = z.object({
   password: z.string().min(1, "Password is required"),
 });
 
-export async function action({ request }: { request: Request }) {
-  const formData = await request.formData();
-
-  const data = Object.fromEntries(formData);
-
-  const result = loginSchema.safeParse(data);
-
-  if (!result.success) {
-    return { errors: z.flattenError(result.error).fieldErrors };
-  }
-
-  try {
-    await logIn({
-      email: result.data.email,
-      password: result.data.password,
-    });
-
-    await getSession();
-
-    throw redirect("/dashboard");
-  } catch (e) {
-    if (e instanceof ApiError) {
-      if (e.status >= 500) {
-        toast.error(e.message);
-
-        return null;
-      }
-
-      return { errors: { email: [e.message] } };
-    }
-
-    if (e instanceof Response) {
-      throw e;
-    }
-
-    throw e;
-  }
-}
+type FormErrors = {
+  email?: string[];
+  password?: string[];
+};
 
 export default function Login() {
-  const actionData = useActionData<typeof action>();
-  const navigation = useNavigation();
-  const isSubmitting = navigation.state === "submitting";
+  const navigate = useNavigate();
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formData, setFormData] = useState({ email: "", password: "" });
+
+  const handleSubmit = async (
+    event: FormEvent<HTMLFormElement>,
+  ): Promise<void> => {
+    event.preventDefault();
+
+    const result = loginSchema.safeParse(formData);
+
+    if (!result.success) {
+      setErrors(z.flattenError(result.error).fieldErrors);
+      return;
+    }
+
+    setErrors({});
+    setIsSubmitting(true);
+
+    try {
+      await logIn(result.data);
+      navigate("/dashboard");
+    } catch (error) {
+      if (error instanceof ApiError) {
+        if (error.status >= 500) {
+          toast.error(error.message);
+        } else {
+          setErrors({ email: [error.message] });
+        }
+
+        return;
+      }
+
+      throw error;
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <div className="flex items-center justify-center min-h-screen">
@@ -65,7 +67,7 @@ export default function Login() {
           <CardTitle>Log In</CardTitle>
         </CardHeader>
         <CardContent>
-          <Form method="post" className="flex flex-col gap-4">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
               <Label htmlFor="email">Email</Label>
 
@@ -74,10 +76,17 @@ export default function Login() {
                 name="email"
                 type="email"
                 placeholder="email@example.com"
+                value={formData.email}
+                onChange={(event) =>
+                  setFormData((current) => ({
+                    ...current,
+                    email: event.target.value,
+                  }))
+                }
               />
 
-              {actionData?.errors?.email && (
-                <p className="text-destructive">{actionData.errors.email[0]}</p>
+              {errors.email && (
+                <p className="text-destructive">{errors.email[0]}</p>
               )}
             </div>
 
@@ -89,18 +98,23 @@ export default function Login() {
                 name="password"
                 type="password"
                 placeholder="●●●●●●●●"
+                value={formData.password}
+                onChange={(event) =>
+                  setFormData((current) => ({
+                    ...current,
+                    password: event.target.value,
+                  }))
+                }
               />
 
-              {actionData?.errors?.password && (
-                <p className="text-destructive">
-                  {actionData.errors.password[0]}
-                </p>
+              {errors.password && (
+                <p className="text-destructive">{errors.password[0]}</p>
               )}
             </div>
             <Button type="submit" className="w-full" disabled={isSubmitting}>
               {isSubmitting ? "Logging in..." : "Log In"}
             </Button>
-          </Form>
+          </form>
           <p className="mt-4 text-sm text-center text-muted-foreground">
             Don&apos;t have an account?{" "}
             <Link to="/signup" className="underline underline-offset-4">

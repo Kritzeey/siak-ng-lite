@@ -15,6 +15,28 @@ const buildAuthHeaders = (req: Request): HeadersInit => {
   return headers;
 };
 
+const parseUpstreamResponse = async (
+  response: globalThis.Response,
+): Promise<unknown> => {
+  const contentType = response.headers.get("content-type") ?? "";
+
+  if (contentType.includes("application/json")) {
+    return response.json();
+  }
+
+  const bodyText = await response.text();
+
+  return {
+    success: false,
+    error: "UpstreamServiceError",
+    message:
+      bodyText.trim().length > 0
+        ? bodyText
+        : `Upstream service returned ${response.status}`,
+    statusCode: response.status,
+  };
+};
+
 export class CoursesController {
   list = async (req: Request, res: Response): Promise<void> => {
     const url = new URL(`${env.COURSES_SERVICE_URL}/v1/courses/`);
@@ -30,7 +52,7 @@ export class CoursesController {
       headers: buildAuthHeaders(req),
     });
 
-    const data = await response.json();
+    const data = await parseUpstreamResponse(response);
 
     res.status(response.status).json(data);
   };
@@ -44,7 +66,7 @@ export class CoursesController {
       },
     );
 
-    const data = await response.json();
+    const data = await parseUpstreamResponse(response);
 
     res.status(response.status).json(data);
   };
@@ -59,7 +81,7 @@ export class CoursesController {
       body: JSON.stringify(req.body),
     });
 
-    const data = await response.json();
+    const data = await parseUpstreamResponse(response);
 
     res.status(response.status).json(data);
   };
@@ -77,7 +99,7 @@ export class CoursesController {
       },
     );
 
-    const data = await response.json();
+    const data = await parseUpstreamResponse(response);
 
     res.status(response.status).json(data);
   };
@@ -91,7 +113,7 @@ export class CoursesController {
       },
     );
 
-    const data = await response.json();
+    const data = await parseUpstreamResponse(response);
 
     res.status(response.status).json(data);
   };

@@ -1,21 +1,26 @@
-import { redirect } from "react-router";
+import { useEffect } from "react";
+import { useNavigate } from "react-router";
 import { getSession } from "~/lib/api/auth";
 import { ApiError } from "~/lib/api/client";
 
-export async function loader() {
-  try {
-    await getSession();
-  } catch (e) {
-    if (e instanceof ApiError && e.status === 401) {
-      throw redirect("/login");
-    }
-
-    throw e;
-  }
-
-  throw redirect("/dashboard");
-}
-
 export default function Home() {
-  return <main>Hello World</main>;
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        await getSession();
+        navigate("/dashboard", { replace: true });
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 401) {
+          navigate("/login", { replace: true });
+          return;
+        }
+
+        throw error;
+      }
+    })();
+  }, [navigate]);
+
+  return <main className="p-4">Redirecting...</main>;
 }
