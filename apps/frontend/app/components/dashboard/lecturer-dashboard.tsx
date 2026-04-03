@@ -1,6 +1,4 @@
-import type { User } from "~/lib/types/auth";
-
-export function LecturerDashboard({ user }: { user: User }) {
+export function LecturerDashboard() {
   return (
     <div className="grid grid-cols-2 gap-4">
       <div className="border p-4 flex flex-col gap-2">

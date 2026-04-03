@@ -27,9 +27,12 @@ export class AuthController {
   };
 
   getMe = async (req: Request, res: Response): Promise<void> => {
-    const user = req.user;
+    const authHeader = req.headers.authorization;
+    const token = authHeader?.startsWith("Bearer ")
+      ? authHeader.slice(7)
+      : undefined;
 
-    if (!user) {
+    if (!token) {
       res.status(401).json({
         success: false,
         message: "Unauthorized",
@@ -38,16 +41,15 @@ export class AuthController {
       return;
     }
 
-    res.status(200).json({
-      success: true,
-      message: "Session retrieved successfully",
-      data: {
-        id: user.sub,
-        email: user.email,
-        name: user.name,
-        role: user.role,
+    const response = await fetch(`${env.AUTH_SERVICE_URL}/v1/auth/me`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
       },
     });
+
+    const data = await response.json();
+    res.status(response.status).json(data);
   };
 
   logout = async (_req: Request, res: Response): Promise<void> => {

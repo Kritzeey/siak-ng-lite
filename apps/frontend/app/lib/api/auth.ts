@@ -15,16 +15,14 @@ export async function logIn(request: LogInRequest): Promise<void> {
     method: "POST",
     body: JSON.stringify(request),
   });
-
-  setCookie("token", result.token, 1);
+  setCookie("token", result.token, 86400);
 }
 
 export async function logOut(): Promise<void> {
+  deleteCookie("token");
   await baseFetch(`${API_BASE}/logout`, {
     method: "POST",
   });
-
-  deleteCookie("token");
 }
 
 export async function getSession(): Promise<User> {

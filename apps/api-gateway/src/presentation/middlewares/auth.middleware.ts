@@ -5,7 +5,10 @@ import { UnauthorizedException } from "../../domain/exceptions/unauthorized.exce
 
 export const createAuthMiddleware = (tokenGenerator: ITokenGenerator) => {
   return (req: Request, _res: Response, next: NextFunction): void => {
-    const token = req.cookies?.token;
+    const authHeader = req.headers.authorization;
+    const token = authHeader?.startsWith("Bearer ")
+      ? authHeader.slice(7)
+      : undefined;
 
     if (!token) {
       throw new UnauthorizedException("Missing or invalid token");

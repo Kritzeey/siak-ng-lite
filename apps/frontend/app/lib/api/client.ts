@@ -14,40 +14,29 @@ interface ApiResponse {
   data?: unknown;
 }
 
-export async function getCookie(name: string): Promise<string | null> {
-  const cookie = await cookieStore.get(name);
+export function getCookie(name: string): string | null {
+  if (typeof document === "undefined") return null;
 
-  return cookie?.value ?? null;
+  const match = document.cookie.match(new RegExp(`(^| )${name}=([^;]+)`));
+
+  return match ? match[2] : null;
 }
 
-export async function setCookie(
-  name: string,
-  value: string,
-  days: number,
-): Promise<void> {
-  await cookieStore.set({
-    name,
-    value,
-    expires: Date.now() / 1000 + days * 86400,
-    path: "/",
-    sameSite: "strict",
-  });
+export function setCookie(name: string, value: string, maxAge: number): void {
+  document.cookie = `${name}=${value}; path=/; max-age=${maxAge}; SameSite=Strict`;
 }
 
-export async function deleteCookie(name: string): Promise<void> {
-  await cookieStore.delete(name);
+export function deleteCookie(name: string): void {
+  document.cookie = `${name}=; path=/; max-age=0`;
 }
 
 export async function baseFetch<T>(
   url: string,
   options?: RequestInit,
 ): Promise<T> {
-  const token = await getCookie("token");
-
   const response = await fetch(url, {
     headers: {
       "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...options?.headers,
     },
     ...options,
