@@ -2,22 +2,26 @@ import type { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 import type { ITokenGenerator } from "../../application/ports/token-generator.interface";
 import { UnauthorizedException } from "../../domain/exceptions/unauthorized.exception";
-import type { UserPayload } from "@siak/shared-types";
 
-declare global {
-  namespace Express {
-    interface Request {
-      user?: UserPayload;
-    }
+const resolveToken = (req: Request): string | undefined => {
+  const cookieToken = req.cookies?.access_token;
+
+  if (typeof cookieToken === "string" && cookieToken.length > 0) {
+    return cookieToken;
   }
-}
+
+  const authHeader = req.headers.authorization;
+
+  if (authHeader?.startsWith("Bearer ")) {
+    return authHeader.slice(7);
+  }
+
+  return undefined;
+};
 
 export const createAuthMiddleware = (tokenGenerator: ITokenGenerator) => {
   return (req: Request, _res: Response, next: NextFunction): void => {
-    const authHeader = req.headers.authorization;
-    const token = authHeader?.startsWith("Bearer ")
-      ? authHeader.slice(7)
-      : undefined;
+    const token = resolveToken(req);
 
     if (!token) {
       throw new UnauthorizedException("Missing or invalid token");

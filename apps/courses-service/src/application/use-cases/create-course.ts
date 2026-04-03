@@ -12,14 +12,20 @@ export class CreateCourse {
     credits: number;
     lecturerId: string;
   }): Promise<Course> {
-    data.name = data.name.trim();
-    data.code = data.code.trim().toUpperCase();
+    const name = typeof data.name === "string" ? data.name.trim() : "";
+    const code =
+      typeof data.code === "string" ? data.code.trim().toUpperCase() : "";
+    const lecturerId =
+      typeof data.lecturerId === "string" ? data.lecturerId.trim() : "";
 
-    if (!data.name || data.name.length === 0) {
+    if (!name) {
       throw new BadRequestException("Name cannot be empty");
     }
-    if (!data.code || data.code.length === 0) {
+    if (!code) {
       throw new BadRequestException("Code cannot be empty");
+    }
+    if (!lecturerId) {
+      throw new BadRequestException("Lecturer ID is required");
     }
     if (data.credits === undefined) {
       throw new BadRequestException("Credits is required");
@@ -29,7 +35,7 @@ export class CreateCourse {
       throw new BadRequestException("Credits must be a non-negative integer");
     }
 
-    const existingCourse = await this.courseRepository.findByCode(data.code);
+    const existingCourse = await this.courseRepository.findByCode(code);
 
     if (existingCourse) {
       throw new ConflictException("Course code already exists");
@@ -37,14 +43,14 @@ export class CreateCourse {
 
     const course = Course.create({
       id: crypto.randomUUID(),
-      name: data.name,
-      code: data.code,
+      name,
+      code,
       credits: data.credits,
-      createdBy: data.lecturerId,
+      createdBy: lecturerId,
       createdAt: new Date(),
       updatedAt: new Date(),
     });
 
-    return this.courseRepository.save(course, data.lecturerId);
+    return this.courseRepository.save(course, lecturerId);
   }
 }

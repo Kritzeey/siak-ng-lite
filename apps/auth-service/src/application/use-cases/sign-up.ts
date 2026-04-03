@@ -19,38 +19,40 @@ export class SignUp {
     name: string;
     role: Role;
   }): Promise<Omit<User, "password">> {
-    data.email = data.email.trim().toLowerCase();
-    data.name = data.name.trim();
+    const email =
+      typeof data.email === "string" ? data.email.trim().toLowerCase() : "";
+    const password = typeof data.password === "string" ? data.password : "";
+    const name = typeof data.name === "string" ? data.name.trim() : "";
 
     if (data.role !== Role.LECTURER && data.role !== Role.STUDENT) {
       throw new BadRequestException("Role must be LECTURER or STUDENT");
     }
 
-    if (!data.email || !data.password || !data.name) {
+    if (!email || !password || !name) {
       throw new BadRequestException("Email, password, and name are required");
     }
 
-    if (data.password.length < 8 || data.password.length > 72) {
+    if (password.length < 8 || password.length > 72) {
       throw new BadRequestException("Password must be 8-72 characters");
     }
 
-    if (!EMAIL_REGEX.test(data.email)) {
+    if (!EMAIL_REGEX.test(email)) {
       throw new BadRequestException("Invalid email format");
     }
 
-    const existingUser = await this.userRepository.findByEmail(data.email);
+    const existingUser = await this.userRepository.findByEmail(email);
 
     if (existingUser) {
       throw new ConflictException("Email already registered");
     }
 
-    const hashedPassword = await this.passwordHasher.hash(data.password);
+    const hashedPassword = await this.passwordHasher.hash(password);
 
     const user = new User(
       crypto.randomUUID(),
-      data.email,
+      email,
       hashedPassword,
-      data.name,
+      name,
       data.role,
       new Date(),
       new Date(),

@@ -7,8 +7,8 @@ export type User = {
   email: string;
   name: string;
   role: Role;
-  createdAt: string;
-  updatedAt: string;
+  createdAt?: string;
+  updatedAt?: string;
 };
 
 export type SignUpRequest = {

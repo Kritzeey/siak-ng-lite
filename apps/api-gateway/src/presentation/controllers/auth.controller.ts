@@ -1,5 +1,22 @@
 import type { Request, Response } from "express";
 import { env } from "../../config/env";
+import { UnauthorizedException } from "../../domain/exceptions/unauthorized.exception";
+
+const resolveToken = (req: Request): string | undefined => {
+  const cookieToken = req.cookies?.access_token;
+
+  if (typeof cookieToken === "string" && cookieToken.length > 0) {
+    return cookieToken;
+  }
+
+  const authHeader = req.headers.authorization;
+
+  if (authHeader?.startsWith("Bearer ")) {
+    return authHeader.slice(7);
+  }
+
+  return undefined;
+};
 
 export class AuthController {
   signUp = async (req: Request, res: Response): Promise<void> => {
@@ -33,26 +50,23 @@ export class AuthController {
   };
 
   getMe = async (req: Request, res: Response): Promise<void> => {
-    const authHeader = req.headers.authorization;
-    const token = authHeader?.startsWith("Bearer ")
-      ? authHeader.slice(7)
-      : undefined;
+    const token = resolveToken(req);
 
     if (!token) {
-      res.status(401).json({
-        success: false,
-        message: "Unauthorized",
-        data: null,
-      });
-      return;
+      throw new UnauthorizedException("Unauthorized");
+    }
+
+    const headers: Record<string, string> = {
+      Authorization: `Bearer ${token}`,
+    };
+
+    if (typeof req.headers.cookie === "string") {
+      headers.Cookie = req.headers.cookie;
     }
 
     const response = await fetch(`${env.AUTH_SERVICE_URL}/v1/auth/me`, {
       method: "GET",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-      credentials: "include",
+      headers,
     });
 
     this.forwardCookies(response, res);
@@ -76,13 +90,21 @@ export class AuthController {
     sourceResponse: globalThis.Response,
     targetResponse: Response,
   ): void {
-    const setCookieHeaders = sourceResponse.headers.get("set-cookie");
-
-    if (setCookieHeaders) {
-      const cookies = setCookieHeaders.split(",");
-      for (const cookie of cookies) {
-        targetResponse.appendHeader("Set-Cookie", cookie.trim());
+    const cookieHeaders = (
+      sourceResponse.headers as Headers & {
+        getSetCookie?: () => string[];
       }
+    ).getSetCookie?.();
+
+    if (cookieHeaders && cookieHeaders.length > 0) {
+      targetResponse.setHeader("Set-Cookie", cookieHeaders);
+      return;
+    }
+
+    const setCookieHeader = sourceResponse.headers.get("set-cookie");
+
+    if (setCookieHeader) {
+      targetResponse.setHeader("Set-Cookie", setCookieHeader);
     }
   }
 }

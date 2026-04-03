@@ -69,10 +69,11 @@ export class CourseController {
     }
 
     const id = req.params.id as string;
-    const { name, credits } = req.body;
+    const { name, code, credits } = req.body;
 
     const course = await this.updateCourseUseCase.execute(id, user.sub, {
       name,
+      code,
       credits,
     });
 

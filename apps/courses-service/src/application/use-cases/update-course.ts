@@ -3,6 +3,7 @@ import type { ICoursesRepository } from "../ports/courses-repository.interface";
 import { NotFoundException } from "../../domain/exceptions/not-found.exception";
 import { BadRequestException } from "../../domain/exceptions/bad-request.exception";
 import { ForbiddenException } from "../../domain/exceptions/forbidden.exception";
+import { ConflictException } from "../../domain/exceptions/conflict.exception";
 
 export class UpdateCourse {
   constructor(private courseRepository: ICoursesRepository) {}
@@ -10,10 +11,28 @@ export class UpdateCourse {
   async execute(
     id: string,
     lecturerId: string,
-    data: { name?: string; credits?: number },
+    data: { name?: string; code?: string; credits?: number },
   ): Promise<Course> {
-    if (data.name !== undefined && data.name.trim().length === 0) {
+    const hasNoPayload =
+      data.name === undefined &&
+      data.code === undefined &&
+      data.credits === undefined;
+
+    if (hasNoPayload) {
+      throw new BadRequestException("At least one field must be provided");
+    }
+
+    const normalizedName =
+      data.name !== undefined ? data.name.trim() : undefined;
+    const normalizedCode =
+      data.code !== undefined ? data.code.trim().toUpperCase() : undefined;
+
+    if (normalizedName !== undefined && normalizedName.length === 0) {
       throw new BadRequestException("Name cannot be empty");
+    }
+
+    if (normalizedCode !== undefined && normalizedCode.length === 0) {
+      throw new BadRequestException("Code cannot be empty");
     }
 
     if (data.credits !== undefined) {
@@ -32,7 +51,20 @@ export class UpdateCourse {
       throw new ForbiddenException("Not authorized to modify this course");
     }
 
-    const updatedCourse = await this.courseRepository.update(id, data);
+    if (normalizedCode && normalizedCode !== existingCourse.code) {
+      const conflictCourse =
+        await this.courseRepository.findByCode(normalizedCode);
+
+      if (conflictCourse && conflictCourse.id !== existingCourse.id) {
+        throw new ConflictException("Course code already exists");
+      }
+    }
+
+    const updatedCourse = await this.courseRepository.update(id, {
+      name: normalizedName,
+      code: normalizedCode,
+      credits: data.credits,
+    });
 
     if (!updatedCourse) {
       throw new NotFoundException("Course not found");

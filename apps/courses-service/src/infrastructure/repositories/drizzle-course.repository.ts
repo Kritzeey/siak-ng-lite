@@ -82,7 +82,7 @@ export class DrizzleCourseRepository implements ICoursesRepository {
 
   async update(
     id: string,
-    data: { name?: string; credits?: number },
+    data: { name?: string; code?: string; credits?: number },
   ): Promise<Course | null> {
     const [result] = await db
       .update(courses)

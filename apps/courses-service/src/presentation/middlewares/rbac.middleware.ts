@@ -1,14 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
-import type { Role, UserPayload } from "@siak/shared-types";
+import type { Role } from "@siak/shared-types";
 import { ForbiddenException } from "../../domain/exceptions/forbidden.exception";
-
-declare global {
-  namespace Express {
-    interface Request {
-      user?: UserPayload;
-    }
-  }
-}
 
 export const requireRole =
   (...allowedRoles: Role[]) =>

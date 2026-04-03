@@ -10,8 +10,8 @@ export async function signUp(request: SignUpRequest): Promise<User> {
   });
 }
 
-export async function logIn(request: LogInRequest): Promise<void> {
-  await baseFetch<{ token: string }>(`${API_BASE}/log-in`, {
+export async function logIn(request: LogInRequest): Promise<User> {
+  return baseFetch<User>(`${API_BASE}/log-in`, {
     method: "POST",
     body: JSON.stringify(request),
   });

@@ -3,6 +3,7 @@ import type { SignUp } from "../../application/use-cases/sign-up";
 import type { LogIn } from "../../application/use-cases/log-in";
 import type { UserPayload } from "@siak/shared-types";
 import { env } from "../../config/env";
+import { UnauthorizedException } from "../../domain/exceptions/unauthorized.exception";
 
 export class AuthController {
   constructor(
@@ -36,7 +37,7 @@ export class AuthController {
       httpOnly: true,
       secure: env.NODE_ENV === "production",
       sameSite: "strict",
-      maxAge: 86400,
+      maxAge: 24 * 60 * 60 * 1000,
       path: "/",
     });
 
@@ -51,12 +52,7 @@ export class AuthController {
     const user = req.user as UserPayload | undefined;
 
     if (!user) {
-      res.status(401).json({
-        success: false,
-        message: "Unauthorized",
-        data: null,
-      });
-      return;
+      throw new UnauthorizedException("Unauthorized");
     }
 
     res.status(200).json({

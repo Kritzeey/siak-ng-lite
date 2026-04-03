@@ -1,20 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
-import type { Role, UserPayload } from "@siak/shared-types";
-
-export class ForbiddenException extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = "ForbiddenException";
-  }
-}
-
-declare global {
-  namespace Express {
-    interface Request {
-      user?: UserPayload;
-    }
-  }
-}
+import type { Role } from "@siak/shared-types";
+import { ForbiddenException } from "../../domain/exceptions/forbidden.exception";
 
 export const requireRole =
   (...allowedRoles: Role[]) =>

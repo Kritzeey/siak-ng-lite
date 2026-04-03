@@ -7,7 +7,7 @@ export interface ICoursesRepository {
   save(course: Course, createdBy: string): Promise<Course>;
   update(
     id: string,
-    data: { name?: string; credits?: number },
+    data: { name?: string; code?: string; credits?: number },
   ): Promise<Course | null>;
   delete(id: string): Promise<boolean>;
 }

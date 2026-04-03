@@ -1,9 +1,9 @@
-import type { TokenPayload } from "../application/ports/token-generator.interface";
+import type { UserPayload } from "@siak/shared-types";
 
 declare global {
   namespace Express {
     interface Request {
-      user?: TokenPayload;
+      user?: UserPayload;
     }
   }
 }
