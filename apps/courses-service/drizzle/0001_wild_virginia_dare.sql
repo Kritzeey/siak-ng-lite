@@ -1,0 +1,1 @@
+ALTER TABLE "courses" ADD COLUMN "created_by" uuid NOT NULL;

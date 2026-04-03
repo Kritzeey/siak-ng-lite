@@ -1,0 +1,27 @@
+import type { NextFunction, Request, Response } from "express";
+import { HttpException } from "../../domain/exceptions/http.exception";
+
+export const errorMiddleware = (
+  err: Error,
+  _req: Request,
+  res: Response,
+  _next: NextFunction,
+): void => {
+  if (err instanceof HttpException) {
+    res.status(err.statusCode).json({
+      success: false,
+      error: err.name,
+      message: err.message,
+      statusCode: err.statusCode,
+    });
+
+    return;
+  }
+
+  res.status(500).json({
+    success: false,
+    error: "InternalServerError",
+    message: "Internal server error",
+    statusCode: 500,
+  });
+};

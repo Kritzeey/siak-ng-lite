@@ -1,0 +1,26 @@
+services:
+  auth-db:
+    image: postgres:18.2-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: auth_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - auth-db-data:/var/lib/postgresql/data
+
+  courses-db:
+    image: postgres:18.2-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: courses_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - courses-db-data:/var/lib/postgresql/data
+
+volumes:
+  auth-db-data:
+  courses-db-data:
