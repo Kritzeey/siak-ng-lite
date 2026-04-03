@@ -1,7 +1,4 @@
-export enum Role {
-  LECTURER = "LECTURER",
-  STUDENT = "STUDENT",
-}
+import { Role } from "@siak/shared-types";
 
 export class User {
   constructor(
@@ -36,3 +33,5 @@ export class User {
     return user;
   }
 }
+
+export { Role };

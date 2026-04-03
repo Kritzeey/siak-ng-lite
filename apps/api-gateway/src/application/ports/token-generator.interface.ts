@@ -1,11 +1,7 @@
-export type Role = "LECTURER" | "STUDENT";
+import type { UserPayload, Role } from "@siak/shared-types";
 
-export interface TokenPayload {
-  sub: string;
-  email: string;
-  role: Role;
-}
+export type { UserPayload, Role };
 
 export interface ITokenGenerator {
-  verifyToken(token: string): TokenPayload;
+  verifyToken(token: string): UserPayload;
 }

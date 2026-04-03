@@ -13,7 +13,12 @@ import coursesRoutes from "./presentation/routes/courses.routes";
 
 const app = express();
 
-app.use(cors({ origin: true, credentials: true }));
+app.use(
+  cors({
+    origin: env.FRONTEND_URL,
+    credentials: true,
+  }),
+);
 
 app.use(helmet());
 

@@ -5,6 +5,7 @@ import type { ListCourses } from "../../application/use-cases/list-courses";
 import type { UpdateCourse } from "../../application/use-cases/update-course";
 import type { DeleteCourse } from "../../application/use-cases/delete-course";
 import { ForbiddenException } from "../../domain/exceptions/forbidden.exception";
+import type { UserPayload } from "@siak/shared-types";
 
 export class CourseController {
   constructor(
@@ -16,12 +17,14 @@ export class CourseController {
   ) {}
 
   async create(req: Request, res: Response): Promise<void> {
-    if (!req.user) {
+    const user = req.user as UserPayload | undefined;
+
+    if (!user) {
       throw new ForbiddenException("User not authenticated");
     }
 
     const { name, code, credits } = req.body;
-    const lecturerId = req.user.sub;
+    const lecturerId = user.sub;
 
     const course = await this.createCourseUseCase.execute({
       name,
@@ -44,6 +47,7 @@ export class CourseController {
 
     res.status(200).json({
       success: true,
+      message: "Course retrieved successfully",
       data: course,
     });
   }
@@ -58,10 +62,16 @@ export class CourseController {
   }
 
   async update(req: Request, res: Response): Promise<void> {
+    const user = req.user as UserPayload | undefined;
+
+    if (!user) {
+      throw new ForbiddenException("User not authenticated");
+    }
+
     const id = req.params.id as string;
     const { name, credits } = req.body;
 
-    const course = await this.updateCourseUseCase.execute(id, {
+    const course = await this.updateCourseUseCase.execute(id, user.sub, {
       name,
       credits,
     });
@@ -74,9 +84,15 @@ export class CourseController {
   }
 
   async delete(req: Request, res: Response): Promise<void> {
+    const user = req.user as UserPayload | undefined;
+
+    if (!user) {
+      throw new ForbiddenException("User not authenticated");
+    }
+
     const id = req.params.id as string;
 
-    await this.deleteCourseUseCase.execute(id);
+    await this.deleteCourseUseCase.execute(id, user.sub);
 
     res.status(200).json({
       success: true,

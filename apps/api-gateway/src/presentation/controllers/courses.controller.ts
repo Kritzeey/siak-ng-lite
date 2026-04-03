@@ -20,7 +20,7 @@ export class CoursesController {
 
     const response = await fetch(url.toString(), {
       method: "GET",
-      headers: { authorization: auth },
+      headers: { Authorization: auth },
     });
 
     const data = await response.json();
@@ -40,7 +40,7 @@ export class CoursesController {
       `${env.COURSES_SERVICE_URL}/v1/courses/${req.params.id}`,
       {
         method: "GET",
-        headers: { authorization: auth },
+        headers: { Authorization: auth },
       },
     );
 
@@ -61,7 +61,7 @@ export class CoursesController {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        authorization: auth,
+        Authorization: auth,
       },
       body: JSON.stringify(req.body),
     });
@@ -85,7 +85,7 @@ export class CoursesController {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
-          authorization: auth,
+          Authorization: auth,
         },
         body: JSON.stringify(req.body),
       },
@@ -108,7 +108,7 @@ export class CoursesController {
       `${env.COURSES_SERVICE_URL}/v1/courses/${req.params.id}`,
       {
         method: "DELETE",
-        headers: { authorization: auth },
+        headers: { Authorization: auth },
       },
     );
 

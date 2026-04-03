@@ -10,7 +10,12 @@ import authRoutes from "./presentation/routes/auth.routes";
 
 const app = express();
 
-app.use(cors({ origin: true, credentials: true }));
+app.use(
+  cors({
+    origin: env.FRONTEND_URL,
+    credentials: true,
+  }),
+);
 
 app.use(express.json());
 
