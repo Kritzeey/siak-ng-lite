@@ -6,6 +6,7 @@ const schema = z.object({
   JWT_SECRET: z.string(),
   AUTH_SERVICE_URL: z.string().url(),
   COURSES_SERVICE_URL: z.string().url(),
+  FRONTEND_URL: z.string().default("http://localhost:5173"),
 });
 
 const parse = schema.safeParse(process.env);

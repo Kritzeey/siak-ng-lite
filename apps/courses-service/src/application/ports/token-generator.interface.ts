@@ -1,11 +1,7 @@
-import type { Role } from "../../domain/entities/course.entity";
+import type { UserPayload } from "@siak/shared-types";
 
-export interface TokenPayload {
-  sub: string;
-  email: string;
-  role: Role;
-}
+export type { UserPayload };
 
 export interface ITokenGenerator {
-  verifyToken(token: string): TokenPayload;
+  verifyToken(token: string): UserPayload;
 }

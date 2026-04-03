@@ -9,7 +9,7 @@ import { DeleteCourse } from "../../application/use-cases/delete-course";
 import { createAuthMiddleware } from "../middlewares/auth.middleware";
 import { requireRole } from "../middlewares/rbac.middleware";
 import { validateUUID } from "../middlewares/validate.middleware";
-import { Role } from "../../domain/entities/course.entity";
+import { Role } from "@siak/shared-types";
 import { JwtTokenGenerator } from "../../infrastructure/auth/jwt-token-generator";
 
 const router = Router();

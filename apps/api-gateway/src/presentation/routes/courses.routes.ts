@@ -3,7 +3,7 @@ import { createAuthMiddleware } from "../middlewares/auth.middleware";
 import { requireRole } from "../middlewares/rbac.middleware";
 import { CoursesController } from "../controllers/courses.controller";
 import { JwtTokenGenerator } from "../../infrastructure/auth/jwt-token-generator";
-import type { Role } from "../../application/ports/token-generator.interface";
+import { Role } from "@siak/shared-types";
 
 const router = Router();
 const coursesController = new CoursesController();
@@ -15,19 +15,19 @@ router.get("/:id", authMiddleware, coursesController.get);
 router.post(
   "/",
   authMiddleware,
-  requireRole("LECTURER" as Role),
+  requireRole(Role.LECTURER),
   coursesController.create,
 );
 router.patch(
   "/:id",
   authMiddleware,
-  requireRole("LECTURER" as Role),
+  requireRole(Role.LECTURER),
   coursesController.update,
 );
 router.delete(
   "/:id",
   authMiddleware,
-  requireRole("LECTURER" as Role),
+  requireRole(Role.LECTURER),
   coursesController.delete,
 );
 

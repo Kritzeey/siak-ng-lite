@@ -1,7 +1,6 @@
-export enum Role {
-  LECTURER = "LECTURER",
-  STUDENT = "STUDENT",
-}
+import { Role } from "@siak/shared-types";
+
+export { Role };
 
 export type User = {
   id: string;
@@ -22,10 +21,4 @@ export type SignUpRequest = {
 export type LogInRequest = {
   email: string;
   password: string;
-};
-
-export type ApiResponse<T> = {
-  success: boolean;
-  message: string;
-  data: T;
 };

@@ -1,8 +1,3 @@
-export enum Role {
-  LECTURER = "LECTURER",
-  STUDENT = "STUDENT",
-}
-
 export class Course {
   constructor(
     public readonly id: string,

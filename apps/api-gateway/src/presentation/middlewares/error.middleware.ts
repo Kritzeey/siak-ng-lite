@@ -9,6 +9,7 @@ export const errorMiddleware = (
 ): void => {
   if (err instanceof HttpException) {
     res.status(err.statusCode).json({
+      success: false,
       error: err.name,
       message: err.message,
       statusCode: err.statusCode,
@@ -19,6 +20,7 @@ export const errorMiddleware = (
 
   if (err instanceof ForbiddenException) {
     res.status(403).json({
+      success: false,
       error: err.name,
       message: err.message,
       statusCode: 403,
@@ -28,7 +30,8 @@ export const errorMiddleware = (
   }
 
   res.status(500).json({
-    error: "InternalServerErrorException",
+    success: false,
+    error: "InternalServerError",
     message: "Internal server error",
     statusCode: 500,
   });

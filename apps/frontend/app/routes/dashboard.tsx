@@ -5,6 +5,7 @@ import { ApiError } from "~/lib/api/client";
 import { Button } from "~/components/ui/button";
 import { LecturerDashboard } from "~/components/dashboard/lecturer-dashboard";
 import { StudentDashboard } from "~/components/dashboard/student-dashboard";
+import { Role } from "~/lib/types/auth";
 
 export async function loader() {
   try {
@@ -49,10 +50,10 @@ export default function Dashboard() {
         </div>
 
         <div className="mt-4">
-          {user.role === "LECTURER" ? (
-            <LecturerDashboard user={user} />
+          {user.role === Role.LECTURER ? (
+            <LecturerDashboard />
           ) : (
-            <StudentDashboard user={user} />
+            <StudentDashboard />
           )}
         </div>
       </main>

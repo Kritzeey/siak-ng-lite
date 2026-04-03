@@ -1,6 +1,8 @@
 import type { Request, Response } from "express";
 import type { SignUp } from "../../application/use-cases/sign-up";
 import type { LogIn } from "../../application/use-cases/log-in";
+import type { UserPayload } from "@siak/shared-types";
+import { env } from "../../config/env";
 
 export class AuthController {
   constructor(
@@ -28,17 +30,25 @@ export class AuthController {
   async login(req: Request, res: Response): Promise<void> {
     const { email, password } = req.body;
 
-    const token = await this.logInUseCase.execute(email, password);
+    const { token, user } = await this.logInUseCase.execute(email, password);
+
+    res.cookie("access_token", token, {
+      httpOnly: true,
+      secure: env.NODE_ENV === "production",
+      sameSite: "strict",
+      maxAge: 86400,
+      path: "/",
+    });
 
     res.status(200).json({
       success: true,
       message: "Log in successful",
-      data: { token },
+      data: user,
     });
   }
 
   async getMe(req: Request, res: Response): Promise<void> {
-    const user = req.user;
+    const user = req.user as UserPayload | undefined;
 
     if (!user) {
       res.status(401).json({

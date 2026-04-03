@@ -32,6 +32,7 @@
     "typescript": "^6.0.2"
   },
   "dependencies": {
+    "@siak/shared-types": "workspace:*",
     "bcrypt": "^6.0.0",
     "cors": "^2.8.6",
     "dotenv": "^17.3.1",
