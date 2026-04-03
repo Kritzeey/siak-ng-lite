@@ -10,6 +10,7 @@ export class CreateCourse {
     name: string;
     code: string;
     credits: number;
+    capacity: number;
     lecturerId: string;
   }): Promise<Course> {
     const name = typeof data.name === "string" ? data.name.trim() : "";
@@ -31,8 +32,16 @@ export class CreateCourse {
       throw new BadRequestException("Credits is required");
     }
 
+    if (data.capacity === undefined) {
+      throw new BadRequestException("Capacity is required");
+    }
+
     if (!Number.isInteger(data.credits) || data.credits < 0) {
       throw new BadRequestException("Credits must be a non-negative integer");
+    }
+
+    if (!Number.isInteger(data.capacity) || data.capacity <= 0) {
+      throw new BadRequestException("Capacity must be a positive integer");
     }
 
     const existingCourse = await this.courseRepository.findByCode(code);
@@ -46,6 +55,7 @@ export class CreateCourse {
       name,
       code,
       credits: data.credits,
+      capacity: data.capacity,
       createdBy: lecturerId,
       createdAt: new Date(),
       updatedAt: new Date(),

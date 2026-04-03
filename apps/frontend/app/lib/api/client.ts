@@ -2,6 +2,7 @@ export class ApiError extends Error {
   constructor(
     message: string,
     public status: number,
+    public code?: string,
   ) {
     super(message);
     this.name = "ApiError";
@@ -11,6 +12,8 @@ export class ApiError extends Error {
 interface ApiResponse {
   success: boolean;
   message?: string;
+  error?: string;
+  statusCode?: number;
   data?: unknown;
 }
 
@@ -41,6 +44,7 @@ export async function baseFetch<T>(
     throw new ApiError(
       data.message ?? "An unexpected error occurred",
       response.status,
+      data.error,
     );
   }
 
