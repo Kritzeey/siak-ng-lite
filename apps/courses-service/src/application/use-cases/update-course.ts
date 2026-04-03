@@ -11,12 +11,13 @@ export class UpdateCourse {
   async execute(
     id: string,
     lecturerId: string,
-    data: { name?: string; code?: string; credits?: number },
+    data: { name?: string; code?: string; credits?: number; capacity?: number },
   ): Promise<Course> {
     const hasNoPayload =
       data.name === undefined &&
       data.code === undefined &&
-      data.credits === undefined;
+      data.credits === undefined &&
+      data.capacity === undefined;
 
     if (hasNoPayload) {
       throw new BadRequestException("At least one field must be provided");
@@ -38,6 +39,12 @@ export class UpdateCourse {
     if (data.credits !== undefined) {
       if (!Number.isInteger(data.credits) || data.credits < 0) {
         throw new BadRequestException("Credits must be a non-negative integer");
+      }
+    }
+
+    if (data.capacity !== undefined) {
+      if (!Number.isInteger(data.capacity) || data.capacity <= 0) {
+        throw new BadRequestException("Capacity must be a positive integer");
       }
     }
 
@@ -64,6 +71,7 @@ export class UpdateCourse {
       name: normalizedName,
       code: normalizedCode,
       credits: data.credits,
+      capacity: data.capacity,
     });
 
     if (!updatedCourse) {

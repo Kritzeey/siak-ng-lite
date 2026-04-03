@@ -71,6 +71,62 @@ export class CoursesController {
     res.status(response.status).json(data);
   };
 
+  myEnrollments = async (req: Request, res: Response): Promise<void> => {
+    const response = await fetch(
+      `${env.COURSES_SERVICE_URL}/v1/courses/enrollments/me`,
+      {
+        method: "GET",
+        headers: buildAuthHeaders(req),
+      },
+    );
+
+    const data = await parseUpstreamResponse(response);
+
+    res.status(response.status).json(data);
+  };
+
+  enroll = async (req: Request, res: Response): Promise<void> => {
+    const response = await fetch(
+      `${env.COURSES_SERVICE_URL}/v1/courses/${req.params.id}/enroll`,
+      {
+        method: "POST",
+        headers: buildAuthHeaders(req),
+      },
+    );
+
+    const data = await parseUpstreamResponse(response);
+
+    res.status(response.status).json(data);
+  };
+
+  drop = async (req: Request, res: Response): Promise<void> => {
+    const response = await fetch(
+      `${env.COURSES_SERVICE_URL}/v1/courses/${req.params.id}/enroll`,
+      {
+        method: "DELETE",
+        headers: buildAuthHeaders(req),
+      },
+    );
+
+    const data = await parseUpstreamResponse(response);
+
+    res.status(response.status).json(data);
+  };
+
+  courseEnrollments = async (req: Request, res: Response): Promise<void> => {
+    const response = await fetch(
+      `${env.COURSES_SERVICE_URL}/v1/courses/${req.params.id}/enrollments`,
+      {
+        method: "GET",
+        headers: buildAuthHeaders(req),
+      },
+    );
+
+    const data = await parseUpstreamResponse(response);
+
+    res.status(response.status).json(data);
+  };
+
   create = async (req: Request, res: Response): Promise<void> => {
     const response = await fetch(`${env.COURSES_SERVICE_URL}/v1/courses/`, {
       method: "POST",

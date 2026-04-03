@@ -67,7 +67,7 @@ export default function Dashboard() {
 
         <div className="mt-4">
           {user.role === Role.LECTURER ? (
-            <LecturerDashboard />
+            <LecturerDashboard lecturerId={user.id} />
           ) : (
             <StudentDashboard />
           )}
